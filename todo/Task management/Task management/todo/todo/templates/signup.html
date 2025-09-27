@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Keep Notes</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Premium Black & White Todo App Design System */
+        :root {
+            /* Premium dark theme */
+            --background: 218 23% 6%;          /* Very dark blue-black */
+            --foreground: 0 0% 95%;            /* Off-white text */
+            
+            --card: 220 13% 9%;                /* Slightly lighter dark cards */
+            --card-foreground: 0 0% 95%;       /* Off-white card text */
+            
+            --primary: 0 0% 100%;              /* Pure white for accents */
+            --primary-foreground: 218 23% 6%; /* Dark text on white */
+            
+            --secondary: 215 25% 12%;          /* Subtle lighter dark */
+            --secondary-foreground: 0 0% 85%;  /* Light gray text */
+            
+            --muted: 215 25% 12%;
+            --muted-foreground: 0 0% 65%;      /* Muted gray text */
+            
+            --accent: 215 25% 15%;             /* Accent dark gray */
+            --accent-foreground: 0 0% 95%;
+            
+            --destructive: 0 75% 60%;          /* Red for delete */
+            --destructive-foreground: 0 0% 100%;
+            
+            --border: 215 25% 15%;             /* Subtle borders */
+            --input: 215 25% 12%;              /* Input backgrounds */
+            --ring: 0 0% 100%;                 /* White focus rings */
+            
+            --radius: 16px;                    /* Rounded corners */
+            
+            /* Custom design tokens */
+            --input-icon: 0 0% 50%;           /* Icon color in inputs */
+            --task-border: 215 25% 20%;       /* Task item borders */
+            --success: 120 60% 50%;           /* Success green */
+            --warning: 45 90% 60%;            /* Warning amber */
+            
+            /* Spacing and sizing */
+            --container-max-width: 900px;
+            --input-height: 48px;
+            --button-height: 48px;
+            
+            /* Animations */
+            --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --hover-scale: 1.02;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .premium-container {
+            max-width: 28rem;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem;
+            background-color: hsl(var(--card));
+            border-radius: 1.5rem;
+            border: 1px solid hsl(var(--border));
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-8 {
+            margin-bottom: 2rem;
+        }
+
+        .mb-6 {
+            margin-bottom: 1.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mt-6 {
+            margin-top: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: hsl(var(--foreground));
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            color: hsl(var(--muted-foreground));
+        }
+
+        /* Messages */
+        .messages {
+            margin-bottom: 1.5rem;
+        }
+
+        .message {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            border: 1px solid;
+            position: relative;
+        }
+
+        .message.success {
+            background-color: hsl(var(--success) / 0.1);
+            color: hsl(var(--success));
+            border-color: hsl(var(--success) / 0.2);
+        }
+
+        .message.error {
+            background-color: hsl(var(--destructive) / 0.1);
+            color: hsl(var(--destructive));
+            border-color: hsl(var(--destructive) / 0.2);
+        }
+
+        .message-dismiss {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: none;
+            border: none;
+            color: currentColor;
+            cursor: pointer;
+            font-size: 1.25rem;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .message-dismiss:hover {
+            opacity: 1;
+        }
+
+        /* Form styles */
+        .space-y-6 > * + * {
+            margin-top: 1.5rem;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: hsl(var(--foreground));
+            margin-bottom: 0.5rem;
+        }
+
+        .input-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .input-with-icon {
+            width: 100%;
+            height: 3rem;
+            padding: 0 1rem 0 1rem;
+            padding-right: 3rem;
+            background-color: hsl(var(--input));
+            border: 1px solid hsl(var(--border));
+            border-radius: 1rem;
+            color: hsl(var(--foreground));
+            font-size: 1rem;
+            transition: var(--transition-smooth);
+        }
+
+        .input-with-icon::placeholder {
+            color: hsl(var(--muted-foreground));
+        }
+
+        .input-with-icon:focus {
+            outline: none;
+            border-color: hsl(var(--ring));
+            box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.25rem;
+            color: hsl(var(--muted-foreground));
+            pointer-events: none;
+        }
+
+        /* Button styles */
+        .btn-primary {
+            width: 100%;
+            height: 3rem;
+            padding: 0 1.5rem;
+            background-color: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+            font-weight: 600;
+            border: none;
+            border-radius: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            font-size: 1rem;
+            transition: var(--transition-smooth);
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Link styles */
+        a {
+            color: hsl(var(--primary));
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition-smooth);
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .premium-container {
+                padding: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 0.5rem;
+            }
+            
+            .premium-container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="premium-container">
+        <div class="text-center mb-8">
+            <h1>Join Keep Notes</h1>
+            <p>Create your account to start organizing</p>
+        </div>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}" id="message-{{ forloop.counter }}">
+                        {{ message }}
+                        <button type="button" class="message-dismiss" onclick="dismissMessage('message-{{ forloop.counter }}')">
+                            <i class="bx bx-x"></i>
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'signup' %}" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <div class="input-container">
+                    <input 
+                        type="email" 
+                        id="email"
+                        name="email" 
+                        class="input-with-icon"
+                        placeholder="Enter your email"
+                        required
+                        aria-describedby="email-help"
+                    >
+                    <i class="bx bx-envelope input-icon"></i>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div class="input-container">
+                    <input 
+                        type="text" 
+                        id="username"
+                        name="username" 
+                        class="input-with-icon"
+                        placeholder="Choose a username"
+                        required
+                        aria-describedby="username-help"
+                    >
+                    <i class="bx bx-user input-icon"></i>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-container">
+                    <input 
+                        type="password" 
+                        id="password"
+                        name="password" 
+                        class="input-with-icon"
+                        placeholder="Create a password"
+                        required
+                        aria-describedby="password-help"
+                    >
+                    <i class="bx bx-lock-alt input-icon"></i>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary">
+                <i class="bx bx-user-plus"></i>
+                Sign Up
+            </button>
+        </form>
+
+        <div class="text-center mt-6">
+            <p>
+                Already have an account? 
+                <a href="{% url 'login' %}">Login</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function dismissMessage(messageId) {
+            const message = document.getElementById(messageId);
+            if (message) {
+                message.style.opacity = '0';
+                message.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    message.remove();
+                }, 200);
+            }
+        }
+
+        // Auto-dismiss messages after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            const messages = document.querySelectorAll('.message');
+            messages.forEach((message, index) => {
+                setTimeout(() => {
+                    if (message.parentNode) {
+                        dismissMessage(message.id);
+                    }
+                }, 5000 + (index * 500));
+            });
+        });
+    </script>
+</body>
+</html>

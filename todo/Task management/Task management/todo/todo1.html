@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keep Notes</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #000000;
+            --secondary-color: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.15);
+            --welcome-color: #222222;
+            --update-color: #000000;
+            --delete-color: #ff3539;
+            --logout-color: #ff3539;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(150deg, #000000, #222423);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating Bubbles Background */
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 0, 0, 0.05);
+            animation: float 25s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) translateX(0); opacity: 0.3; }
+            50% { transform: translateY(-50px) translateX(20px); opacity: 0.5; }
+            100% { transform: translateY(0) translateX(0); opacity: 0.3; }
+        }
+
+        .bubble:nth-child(1) { width: 60px; height: 60px; top: 10%; left: 5%; animation-duration: 30s; }
+        .bubble:nth-child(2) { width: 100px; height: 100px; top: 40%; left: 20%; animation-duration: 40s; }
+        .bubble:nth-child(3) { width: 50px; height: 50px; top: 70%; left: 70%; animation-duration: 35s; }
+        .bubble:nth-child(4) { width: 80px; height: 80px; top: 20%; left: 80%; animation-duration: 45s; }
+        .bubble:nth-child(5) { width: 40px; height: 40px; top: 60%; left: 50%; animation-duration: 38s; }
+
+        /* Main Card */
+        .card {
+            width: 65%;
+            min-height: 180px;
+            background: linear-gradient(135deg, #6b36ff86, #ae00ffb0);
+
+            border-radius: 20px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            padding: 30px 35px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.4s ease;
+            max-height: 80vh;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Floating Heading */
+        .card h2 {
+            text-align: center;
+            font-size: 45px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            animation: floatHeading 4s ease-in-out infinite;
+        }
+
+        @keyframes floatHeading {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Welcome Sub-Card */
+        .welcome-card {
+            background: var(--secondary-color);
+            padding: 25px 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px var(--shadow-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .welcome {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--welcome-color);
+        }
+
+        .wuid {
+            font-size: 32px;
+            font-weight: 700;
+            color: rgb(98, 0, 255);
+        }
+
+        .logout-btn {
+            background: var(--logout-color);
+            color: var(--secondary-color);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 25px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+
+        /* Task Form */
+        .task-form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .task-form input {
+            flex: 1;
+            height: 50px;
+            border-radius: 25px;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            padding: 0 20px;
+            font-size: 16px;
+            outline: none;
+            background: var(--secondary-color);
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px var(--shadow-color);
+        }
+
+        .task-form input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Buttons */
+        .add-btn, .update-btn, .delete-btn {
+            border: none;
+            border-radius: 25px;
+            height: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 500;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+
+        .add-btn {
+            background: var(--primary-color);
+            color: var(--secondary-color);
+        }
+
+        .add-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px var(--shadow-color); }
+
+        .update-btn {
+            background: var(--update-color);
+            color: var(--secondary-color);
+        }
+
+        .update-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px var(--shadow-color); }
+
+        .delete-btn {
+            background: var(--delete-color);
+            color: var(--secondary-color);
+        }
+
+        .delete-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,77,79,0.3); }
+
+        /* Task List */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-radius: 20px;
+            background: var(--secondary-color);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 3px 10px var(--shadow-color);
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+
+        .task-text {
+            font-size: 16px;
+            color: #222;
+            word-break: break-word;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Scrollbar */
+        .task-list::-webkit-scrollbar { width: 6px; }
+        .task-list::-webkit-scrollbar-thumb { background-color: #000; border-radius: 3px; }
+    </style>
+</head>
+
+<body>
+    <!-- Floating bubbles -->
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+
+    <div class="card" id="card">
+        <h2>Keep Notes</h2>
+
+        <!-- Welcome Sub-card -->
+        <div class="welcome-card">
+            <div class="welcome">Welcome, <span class="wuid">{{ user.username }}</span></div>
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn"><i class="bx bx-log-out"></i> Logout</button>
+            </form>
+        </div>
+
+        <!-- Task Form -->
+        <form class="task-form" method="POST" action="{% url 'add_task' %}">
+            {% csrf_token %}
+            <input type="text" name="task" placeholder="Add your task..." required>
+            <button type="submit" class="add-btn"><i class='bx bx-plus'></i> Add</button>
+        </form>
+
+        <!-- Task List -->
+        <div class="task-list" id="task-list">
+            {% for task in tasks %}
+            <div class="task-item">
+                <span class="task-text">{{ task.text }}</span>
+                <div class="task-actions">
+                    <form method="POST" action="{% url 'update_task' task.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="update-btn"><i class='bx bx-refresh'></i> Update</button>
+                    </form>
+                    <form method="POST" action="{% url 'delete_task' task.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="delete-btn"><i class='bx bx-trash'></i> Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <p>No tasks added yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const taskList = document.getElementById('task-list');
+
+        function adjustCardHeight() {
+            const baseHeight = 180;
+            const extraHeight = taskList.scrollHeight;
+            card.style.minHeight = `${baseHeight + extraHeight}px`;
+        }
+
+        window.addEventListener('load', adjustCardHeight);
+    </script>
+</body>
+</html>

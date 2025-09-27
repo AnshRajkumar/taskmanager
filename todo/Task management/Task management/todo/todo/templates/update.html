@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Update Task — Keep Notes</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:hsl(218 23% 6%);
+      --card:hsl(220 13% 9%);
+      --muted:hsl(215 25% 12%);
+      --fg:hsl(0 0% 95%);
+      --accent:hsl(215 25% 15%);
+      --radius:12px;
+      --trans:all .18s ease;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family: "Montserrat", sans-serif;
+      background:var(--bg);
+      color:var(--fg);
+      padding:16px;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .card{
+      width:100%;
+      max-width:760px;
+      background:var(--card);
+      border-radius:16px;
+      padding:20px;
+      border:1px solid hsl(215 25% 15%);
+      box-shadow:0 18px 40px rgba(0,0,0,.35);
+    }
+    .nav{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    .nav .back{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:36px;height:36px;border-radius:8px;
+      color:hsl(215 25% 40%); background:transparent; text-decoration:none;
+    }
+    h1{font-size:1.25rem;margin-bottom:4px}
+    p.lead{color:hsl(0 0% 85%);margin-bottom:12px;font-size:.95rem}
+
+    .preview{
+      background:linear-gradient(rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:12px;border-radius:10px;border:1px solid hsl(215 25% 12%);
+      margin-bottom:16px;color:var(--fg)
+    }
+    .messages{margin-bottom:12px}
+    .message{position:relative;padding:10px;border-radius:10px;margin-bottom:8px;font-weight:600}
+    .message.success{background:rgba(120,200,120,0.06);color:hsl(120 40% 50%);border:1px solid rgba(120,200,120,0.14)}
+    .message.error{background:rgba(255,80,80,0.06);color:hsl(0 75% 60%);border:1px solid rgba(255,80,80,0.12)}
+    .dismiss{position:absolute;right:8px;top:6px;background:none;border:none;color:inherit;cursor:pointer;font-size:1rem;opacity:.75}
+
+    form{display:block}
+    label{display:block;margin-bottom:6px;font-weight:600}
+    textarea{
+      width:100%;min-height:120px;padding:12px;border-radius:10px;border:1px solid hsl(215 25% 15%);
+      background: hsl(215 25% 12%); color:var(--fg); resize:vertical;font-family:inherit;font-size:1rem;
+      transition:var(--trans)
+    }
+    textarea:focus{outline:none;box-shadow:0 0 0 4px rgba(255,255,255,0.03);border-color:var(--accent)}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:hsl(0 0% 82%)}
+
+    .actions{display:flex;gap:10px;margin-top:16px}
+    .btn{
+      flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      padding:10px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:700;
+      transition:var(--trans)
+    }
+    .btn.save{background:var(--fg);color:var(--bg)}
+    .btn.save:hover{transform:translateY(-3px)}
+    .btn.cancel{background:transparent;border:1px solid hsl(215 25% 14%);color:hsl(0 0% 85%)}
+    .btn.cancel:hover{background:rgba(255,255,255,0.02);transform:translateY(-2px)}
+
+    @media (max-width:640px){
+      .actions{flex-direction:column}
+      .btn{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="nav">
+      <a href="{% url 'todo' %}" class="back" title="Back"><i class="bx bx-arrow-back"></i></a>
+      <div>
+        <h1>Update task</h1>
+        <p class="lead">Edit the task below and press Save — or Cancel to go back.</p>
+      </div>
+    </div>
+
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div id="msg-{{ forloop.counter }}" class="message {{ message.tags }}">
+            {{ message }}
+            <button class="dismiss" onclick="dismiss('msg-{{ forloop.counter }}')" aria-label="Dismiss"><i class="bx bx-x"></i></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="preview">
+      <div style="font-size:.85rem;color:hsl(0 0% 80%)">Original:</div>
+      <div style="margin-top:6px;font-weight:600">"{{ task.text }}"</div>
+    </div>
+
+    <!-- Note: both buttons submit. 'cancel' is sent when user clicks Cancel so view can handle it -->
+    <form method="post" action="{% url 'update_task' task.id %}">
+      {% csrf_token %}
+      <label for="task-text">Task content</label>
+      <textarea id="task-text" name="text" maxlength="500" required>{{ task.text }}</textarea>
+
+      <div class="meta">
+        <div>Created: {{ task.created_at|date:"F j, Y, g:i a" }}</div>
+        <div><small id="char"> {{ task.text|length }} / 500</small></div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" name="save" class="btn save"><i class="bx bx-save"></i> Save</button>
+        <button type="submit" name="cancel" class="btn cancel"><i class="bx bx-x"></i> Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // dismiss message
+    function dismiss(id){
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.style.transition = 'opacity .18s, transform .18s';
+      el.style.opacity = 0; el.style.transform = 'translateY(-8px)';
+      setTimeout(()=>el.remove(),200);
+    }
+    // auto-dismiss after 5s
+    document.addEventListener('DOMContentLoaded', ()=> {
+      document.querySelectorAll('.message').forEach((m,i)=>{
+        setTimeout(()=>{ if(m.parentNode) dismiss(m.id || ('msg-'+(i+1))); }, 5000 + i*400);
+      });
+
+      const ta = document.getElementById('task-text');
+      const count = document.getElementById('char');
+      if(ta && count){
+        ta.addEventListener('input', ()=> count.textContent = `${ta.value.length} / 500`);
+      }
+    });
+  </script>
+</body>
+</html>
